@@ -1,0 +1,7 @@
+carte.csv
+qr_*.png
+node_modules/
+.next/
+.env*
+!.env.example
+generated-cards/
