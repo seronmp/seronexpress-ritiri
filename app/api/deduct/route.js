@@ -8,7 +8,7 @@ export async function POST(req) {
   const { token, amount, note } = await req.json().catch(() => ({}));
   const n = Number(amount);
   if (!TOKEN_RE.test(token || '') || ![1, 2, 3].includes(n)) {
-    return Response.json({ error: 'Dati non validi' }, { status: 400 });
+    return Response.json({ error: 'Ungültige Daten' }, { status: 400 });
   }
   const text = String(note || '').trim().slice(0, 120) || null;
   // Una sola istruzione = atomica: il saldo non può scendere sotto zero.
@@ -22,6 +22,6 @@ export async function POST(req) {
       SELECT id, ${n}::int, ${text}::text FROM c
     )
     SELECT * FROM c`;
-  if (!rows.length) return Response.json({ error: 'Saldo insufficiente o carta sconosciuta' }, { status: 409 });
+  if (!rows.length) return Response.json({ error: 'Guthaben unzureichend oder Karte unbekannt' }, { status: 409 });
   return Response.json({ card: rows[0] });
 }

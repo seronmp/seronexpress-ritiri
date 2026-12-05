@@ -1,5 +1,5 @@
 import './globals.css';
-export const metadata = { title: 'Seron Express – Ritiro pacchi', robots: { index: false, follow: false } };
+export const metadata = { title: 'Seron Express – Paketabholung', robots: { index: false, follow: false } };
 export default function RootLayout({ children }) {
-  return <html lang="it"><body><main>{children}</main></body></html>;
+  return <html lang="de"><body><main>{children}</main></body></html>;
 }

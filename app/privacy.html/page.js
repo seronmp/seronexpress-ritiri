@@ -33,9 +33,9 @@ const text = {
 export default function PrivacyPolicy() {
   const [language, setLanguage] = useState('de');
   const t = text[language];
-  return <>
+  return <div lang={language}>
     <header><span>SERON EXPRESS</span><h1>{t.title}</h1></header>
-    <section className="card" lang={language}>
+    <section className="card">
       <label htmlFor="policy-language">Lingua / Sprache</label>
       <select id="policy-language" value={language} onChange={e => setLanguage(e.target.value)}>
         <option value="it">Italiano</option><option value="de">Deutsch</option>
@@ -48,5 +48,5 @@ export default function PrivacyPolicy() {
       <h2>{t.retentionTitle}</h2><p>{t.retention}</p>
       <h2>{t.rightsTitle}</h2><p>{t.rights}</p>
     </section>
-  </>;
+  </div>;
 }
