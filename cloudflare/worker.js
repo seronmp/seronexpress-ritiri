@@ -1,11 +1,13 @@
 // Cloudflare Worker: inoltra seron-app.com/seronexpress/* all'app Next.js su Vercel.
-// Imposta ORIGIN con l'indirizzo del progetto Vercel (es. seron-ritiri.vercel.app).
-const ORIGIN = 'seron-ritiri.vercel.app';
+const ORIGIN = 'seronexpress-ritiri.vercel.app';
 
 export default {
   async fetch(request) {
     const url = new URL(request.url);
     const publicHost = url.host;
+    if (url.pathname === '/seronexpress/ritiri' || url.pathname === '/seronexpress/ritiri/') {
+      url.pathname = '/seronexpress/ritiro';
+    }
     url.hostname = ORIGIN;
     url.port = '';
     const upstream = new Request(url, request);

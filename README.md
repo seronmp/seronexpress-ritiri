@@ -19,8 +19,8 @@ L'informativa pubblica versione 1.0 è disponibile su `/seronexpress/privacy.htm
 ## Pubblicazione su seron-app.com/seronexpress (Vercel + Cloudflare)
 
 1. Su Vercel importa il repository GitHub come progetto Next.js (Node.js, non Edge) e imposta le environment variables `DATABASE_URL` e `SESSION_SECRET`. Dopo il deploy verifica `https://<progetto>.vercel.app/seronexpress/ritiro`.
-2. In Cloudflare crea un Worker con il contenuto di `cloudflare/worker.js`, impostando `ORIGIN` sul dominio Vercel del progetto.
+2. In Cloudflare crea un Worker con il contenuto di `cloudflare/worker.js`. `ORIGIN` è impostato su `seronexpress-ritiri.vercel.app`.
 3. Nel Worker aggiungi le route `seron-app.com/seronexpress/*` e `www.seron-app.com/seronexpress/*` (zona `seron-app.com`). Il resto del sito continua a funzionare come prima.
-4. Verifica `https://seron-app.com/seronexpress/ritiro`, `/seronexpress/card` e `/seronexpress/privacy.html` (l'URL dell'informativa è già salvato nelle carte).
+4. Verifica `https://seron-app.com/seronexpress/ritiri`, `/seronexpress/ritiro`, `/seronexpress/card` e `/seronexpress/privacy.html` (l'URL dell'informativa è già salvato nelle carte). Il Worker inoltra `/ritiri` alla pagina `/ritiro` senza cambiare l'indirizzo nel browser.
 
 Se cambi `BASE_PATH` in `lib/base-path.mjs` occorre un nuovo build.
