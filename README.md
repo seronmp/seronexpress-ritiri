@@ -14,6 +14,8 @@ Dopo l'accesso, **Nuovo cliente e tessera** su `/seronexpress/card` raccoglie no
 
 Il modulo e la pagina informativa sono predefiniti in tedesco, con scelta dell'italiano. Stampa o scarica il modulo privacy firmato in formato A4 con logo e dati aziendali, e scarica il PNG dalla schermata di conferma **prima di chiuderla**. Per la stampa occorre consentire le finestre popup. I dati e la firma sono conservati in Neon, ma l'app non offre ancora la rigenerazione del modulo dopo aver chiuso la pagina. Conserva la stampa o il file in modo sicuro secondo le procedure aziendali. Il PNG può essere inviato manualmente su WhatsApp. In caso di connessione interrotta riprova sulla stessa schermata, senza ricaricarla, per evitare duplicati.
 
+Per riscaricare il PNG di una carta esistente, accedi come staff e apri `/seronexpress/api/customers/<UUID>/card`, sostituendo `<UUID>` con l'ID della carta in Neon. Il PNG mostra il nome e l'ID; il QR contiene il token. Il font incluso nell'app è necessario per il testo anche negli ambienti server senza font di sistema.
+
 L'informativa pubblica versione 1.0 è disponibile su `/seronexpress/privacy.html` dopo il deploy. Verifica che il dominio pubblico serva questa app e che la pagina sia raggiungibile prima dell'uso.
 
 ## Pubblicazione su seron-app.com/seronexpress (Vercel + Cloudflare)

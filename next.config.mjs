@@ -3,7 +3,7 @@ import { BASE_PATH } from './lib/base-path.mjs';
 export default {
   basePath: BASE_PATH,
   outputFileTracingIncludes: {
-    '/api/customers/\\[id\\]/card': ['./ritiro/Website Punktekarte.png'],
+    '/api/customers/\\[id\\]/card': ['./ritiro/Website Punktekarte.png', './ritiro/DejaVuSans.ttf'],
   },
   async redirects() {
     return [

@@ -1,18 +1,22 @@
 import QRCode from 'qrcode';
 import sharp from 'sharp';
+import path from 'node:path';
 
 export async function renderCard(name, id, qrContent) {
   const escapeXml = value => value.replace(/[&<>"']/g, c => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;',
   })[c]);
-  const nameSize = Math.min(25, Math.floor(850 / [...name].length));
-  const text = Buffer.from(`<svg width="1999" height="777" xmlns="http://www.w3.org/2000/svg">
-    <text x="232" y="648" fill="#222" font-family="sans-serif" font-size="${nameSize}">${escapeXml(name)}</text>
-    <text x="320" y="712" fill="#222" font-family="sans-serif" font-size="19">${id}</text>
-  </svg>`);
+  const fontfile = path.resolve('ritiro/DejaVuSans.ttf');
+  const renderText = (value, size, width, height) => sharp({
+    text: { text: `<span foreground="#222222">${escapeXml(value)}</span>`, font: `DejaVu Sans ${size}`, fontfile, rgba: true },
+  }).resize({ width, height, fit: 'inside', withoutEnlargement: true }).png().toBuffer();
+  const [nameText, idText] = await Promise.all([
+    renderText(name, 25, 510, 26),
+    renderText(id, 19, 430, 20),
+  ]);
   const qr = await QRCode.toBuffer(qrContent, { type: 'png', width: 222, margin: 4, errorCorrectionLevel: 'M' });
   return sharp('ritiro/Website Punktekarte.png')
-    .composite([{ input: qr, left: 303, top: 347 }, { input: text, left: 0, top: 0 }])
+    .composite([{ input: qr, left: 303, top: 347 }, { input: nameText, left: 232, top: 625 }, { input: idText, left: 320, top: 694 }])
     .png()
     .toBuffer();
 }
