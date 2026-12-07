@@ -10,6 +10,7 @@ label{display:block;font-weight:600;font-size:.9rem;margin:10px 0 4px}
 input{width:100%;padding:12px;border:1px solid #bbb;border-radius:8px;font-size:1rem}
 button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:14px;font-weight:700}
 .primary{background:var(--p);color:#fff;width:100%;margin-top:14px}
+.camera-preview{display:block;width:100%;max-height:60vh;object-fit:cover;border-radius:8px;margin-top:12px;background:#111}
 .ghost{background:none;color:var(--gr);text-decoration:underline;padding:6px;font-weight:500}
 .balance{font-size:3.4rem;font-weight:800;color:var(--p);line-height:1;text-align:center;margin:8px 0 2px}
 .sub{text-align:center;color:var(--gr);font-size:.9rem}

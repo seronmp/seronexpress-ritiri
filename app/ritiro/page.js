@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import jsQR from 'jsqr';
 import { BASE_PATH } from '../../lib/base-path.mjs';
 import { scanToken } from '../../lib/scan-token.mjs';
 
@@ -13,8 +14,77 @@ export default function Ritiro() {
   const [note, setNote] = useState('');
   const [msg, setMsg] = useState({ t: '', c: '' });
   const [busy, setBusy] = useState(false);
+  const [cameraOpen, setCameraOpen] = useState(false);
   const started = useRef(false);
   const scanInput = useRef(null);
+  const videoRef = useRef(null);
+  const cameraStream = useRef(null);
+  const cameraTimer = useRef(null);
+
+  function stopCamera() {
+    if (cameraTimer.current) clearTimeout(cameraTimer.current);
+    cameraTimer.current = null;
+    cameraStream.current?.getTracks().forEach(track => track.stop());
+    cameraStream.current = null;
+    if (videoRef.current) videoRef.current.srcObject = null;
+    setCameraOpen(false);
+  }
+
+  useEffect(() => () => {
+    if (cameraTimer.current) clearTimeout(cameraTimer.current);
+    cameraStream.current?.getTracks().forEach(track => track.stop());
+  }, []);
+
+  async function startCamera() {
+    if (!navigator.mediaDevices?.getUserMedia) {
+      setMsg({ t: 'Die Kamera benötigt eine sichere HTTPS-Verbindung und einen unterstützten Browser.', c: 'err' });
+      return;
+    }
+
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        audio: false,
+        video: { facingMode: { ideal: 'environment' } },
+      });
+      cameraStream.current = stream;
+      setCameraOpen(true);
+      await new Promise(resolve => requestAnimationFrame(resolve));
+      const video = videoRef.current;
+      if (!video) throw new Error('Camera preview unavailable');
+      video.srcObject = stream;
+      await video.play();
+
+      const canvas = document.createElement('canvas');
+      const context = canvas.getContext('2d', { willReadFrequently: true });
+      if (!context) throw new Error('Canvas unavailable');
+      const scanFrame = () => {
+        if (!cameraStream.current || !video.videoWidth || !video.videoHeight) {
+          cameraTimer.current = setTimeout(scanFrame, 200);
+          return;
+        }
+        const width = Math.min(video.videoWidth, 640);
+        const height = Math.round(video.videoHeight * width / video.videoWidth);
+        canvas.width = width;
+        canvas.height = height;
+        context.drawImage(video, 0, 0, width, height);
+        const image = context.getImageData(0, 0, width, height);
+        const result = jsQR(image.data, width, height, { inversionAttempts: 'dontInvert' });
+        const token = result && scanToken(result.data);
+        if (token) {
+          stopCamera();
+          setTk(token);
+          load(token);
+          return;
+        }
+        cameraTimer.current = setTimeout(scanFrame, 200);
+      };
+      scanFrame();
+      setMsg({ t: 'Richten Sie die Kamera auf den QR-Code.', c: '' });
+    } catch {
+      stopCamera();
+      setMsg({ t: 'Kamerazugriff nicht möglich. Erlauben Sie den Kamerazugriff im Browser und prüfen Sie die HTTPS-Verbindung.', c: 'err' });
+    }
+  }
 
   async function load(token, keepMsg = false) {
     if (!keepMsg) setMsg({ t: '', c: '' });
@@ -71,6 +141,7 @@ export default function Ritiro() {
   }
 
   async function logout() {
+    stopCamera();
     try {
       const r = await fetch(BASE_PATH + '/api/login', { method: 'DELETE' });
       if (!r.ok) throw new Error('Logout failed');
@@ -133,7 +204,7 @@ export default function Ritiro() {
       {authed === false && (
         <section className="card">
           <label htmlFor="username">Benutzername für Mitarbeitende</label>
-          <input id="username" autoComplete="username" value={username} onChange={e => setUsername(e.target.value)} />
+          <input id="username" autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false} value={username} onChange={e => setUsername(e.target.value)} />
           <label htmlFor="pw">Password</label>
           <input id="pw" type="password" autoComplete="current-password" value={pw} onChange={e => setPw(e.target.value)} onKeyDown={e => e.key === 'Enter' && login()} />
           <button className="primary" onClick={login}>Anmelden</button>
@@ -142,6 +213,10 @@ export default function Ritiro() {
       {authed && (
         <section className="card">
           <a href={BASE_PATH + '/card'}>Neuer Kunde und Kundenkarte</a>
+          <button type="button" className="primary" onClick={cameraOpen ? stopCamera : startCamera}>
+            {cameraOpen ? 'Kamera schließen' : 'Mit Kamera scannen'}
+          </button>
+          {cameraOpen && <video ref={videoRef} className="camera-preview" autoPlay muted playsInline />}
           <form onSubmit={async e => { e.preventDefault(); if (await load(tk)) setTk(''); }}>
             <label htmlFor="tk">Karte scannen</label>
             <input ref={scanInput} id="tk" autoFocus value={tk} onChange={e => setTk(scanToken(e.target.value) || e.target.value)} placeholder="QR-Code scannen oder Code einfügen" />

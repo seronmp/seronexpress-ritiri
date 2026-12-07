@@ -6,13 +6,11 @@
   "dependencies": {
     "@neondatabase/serverless": "^1.0.2",
     "dotenv": "^16.4.7",
+    "jsqr": "^1.4.0",
     "next": "^16.4.6",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
     "qrcode": "^1.5.4",
     "sharp": "^0.35.5"
-  },
-  "devDependencies": {
-    "jsqr": "^1.4.0"
   }
 }
